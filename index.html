@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <title>Resturi Construct</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f9f9f9; }
+	header { display: flex; justify-content: space-between; align-items: center; padding: 0 20px; height: 50px; background: #e0e0e0; box-sizing: border-box; }
+	.logo { font-weight: bold; font-size: 1.5em; cursor: pointer; }
+	.search-bar { flex-grow: 1; margin: 0 20px; display: flex; }
+	.search-bar input { flex-grow: 1; padding: 5px; }
+	.search-bar button { padding: 5px 10px; margin-left: 5px; }
+	.nav-buttons button { margin-left: 10px; }
+
+
+    /* Bara principala */
+    .main-buttons { display: flex; justify-content: center; align-items: center; height: 60px; margin: 0 0; gap: 20px; background-color: #f0f0f0; }
+	.main-buttons button { font-size: 1em; padding: 10px 20px; border: none; cursor: pointer; border-radius: 6px; background-color: #ccc; color: #000; }
+	.main-buttons .active { background-color: #4CAF50; color: white; }
+
+
+    /* Categorii */
+    .categorii-section { display: flex; align-items: center; height: 50px; padding: 0 20px; background: #fff; border-top: 1px solid #ccc; box-sizing: border-box; }
+	.categorii-section h2 { margin-right: 20px; font-size: 1.1em; }
+	.categorii-list { display: flex; flex-wrap: wrap; gap: 8px; }
+	.categorii-list button { padding: 6px 12px; background-color: #e0e0e0; color: #333; border: 1px solid #999; cursor: pointer; border-radius: 6px; transition: background-color 0.3s, color 0.3s; } 
+	.categorii-list button.selected { background-color: #4CAF50; color: white; border: 1px solid #4CAF50; }
+
+
+
+    /* Layout produse + cos */
+	.content { display: flex; height: calc(100vh - 160px); gap: 20px; box-sizing: border-box; }
+	.produse { height: 100%; overflow-y: auto; border: 1px solid #ccc; padding: 10px; flex: 65%; display: flex; flex-wrap: wrap; gap: 20px; box-sizing: border-box; align-content: flex-start; }
+	.produs { background: #fff; border: 1px solid #ccc; border-radius: 6px; padding: 15px; width: 100%; height: 120px; box-sizing: border-box; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 20px; }
+	.produs h3 { margin: 0; font-size: 1em; }
+	.produs p { margin: 0; font-size: 0.95em; }
+	.produs button { padding: 8px 12px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; white-space: nowrap; }
+	
+	.cos { flex: 35%; background: #fff; border: 1px solid #ccc; border-radius: 6px; padding: 15px; height: 100%; box-sizing: border-box; overflow-y: auto; }
+	.cos h3 { margin-top: 0;}
+	.chenar_comanda {border: 2px solid #ccc; padding: 15px; border-radius: 8px; max-width: 600px;}
+	
+    .titlu { width: 260px; margin: 0; flex-shrink: 0; }
+	.pret_pe_m { width: 150px; margin: 0; flex-shrink: 0; }
+	.pret_total { width: 130px; margin: 0; flex-shrink: 0; }
+
+	.cos-item { border-bottom: 1px solid #ddd; padding: 5px 0; }
+	
+	.detalii {
+	  width: 160px;  
+	  font-size: 1.1em;   
+	  padding: 6px;       
+	  box-sizing: border-box;
+	}
+	.densitate {
+	  width: 160px;  
+	  font-size: 1.1em;   
+	  padding: 6px;       
+	  box-sizing: border-box;
+	}
+	.lungimi {
+	  width: 160px;  
+	  font-size: 1.1em;   
+	  padding: 6px;       
+	  box-sizing: border-box;
+	}
+
+
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo" onclick="location.href='index2.html'">NoNameConstruct</div>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Cauta produse...">
+      <button onclick="filtreazaProduse()">Cauta</button>
+    </div>
+    <div class="nav-buttons">
+      <button>Favorite</button>
+      <button>Contul meu</button>
+      <button>Cos</button>
+    </div>
+  </header>
+
+  <div class="main-buttons">
+    <button id="btnCumpar" class="active">Vreau sa cumpar</button>
+    <button id="btnVand">Vreau sa vand</button>
+  </div>
+
+  <div class="categorii-section">
+    <h2>Categorii</h2>
+    <div class="categorii-list">
+      <button class="button_category selected">Vopsele si lavabil</button>
+      <button class="button_category selected">Tencuieli si zidarie</button>
+      <button class="button_category selected">Structuri din lemn</button>
+      <button class="button_category selected">Izolatii si termo</button>
+      <button class="button_category selected">Instalatii sanitare</button>
+      <button class="button_category selected">Electric si cabluri</button>
+      <button class="button_category selected">Feronerie si accesorii</button>
+      <button class="button_category selected">Usi si ferestre</button>
+      <button class="button_category selected">Pardoseli si finisaje</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- Produse -->
+    <div class="produse">
+	
+      <div class="produs" data-categorie="Vopsele si lavabil" id="1">
+	    <h3 class="titlu">Plasa fibra de sticla</h3>
+	      <div class="parent_densitate">
+		    <p class="text">Densitate</p>
+		    <select class="densitate" onchange="actualizeaza_Tot(1)">
+			  <option>-</option>
+			  <option>90g/m²</option>
+			  <option>145g/m²</option>
+			  <option>160g/m²</option>
+		    </select>
+		  </div>
+	    <p class="pret_pe_m">Pret pe m²: -</p>
+	    <div class="available_lungimi">
+		  <p class="text">Available</p>
+	      <select class="lungimi" onchange="actualizeaza_Pret_Total(1)">
+	        <option>-</option>
+		  </select>
+	    </div>
+	    <div class="pret-actiune">
+		  <p class="pret_total">Pret: -</p>
+		  <button onclick="adaugaCos(1)">Adauga in cos</button>
+	    </div>
+	  </div>
+	  
+	  
+      <div class="produs" data-categorie="Vopsele si lavabil" id="2">
+        <h3 class="titlu">Plasa fibra de sticla, polistiren</h3>
+        <div class="parent_densitate">
+		  <p class="text">Densitate</p>
+		  <select class="densitate" onchange="actualizeaza_Tot(2)">
+			<option>-</option>
+			<option>90g/m²</option>
+			<option>145g/m²</option>
+			<option>160g/m²</option>
+		  </select>
+		</div>
+	    <p class="pret_pe_m">Pret pe m²: -</p>
+	    <div class="available_lungimi">
+		  <p class="text">Available</p>
+	      <select class="lungimi" onchange="actualizeaza_Pret_Total(2)">
+	        <option>-</option>
+		  </select>
+	    </div>
+	    <div class="pret-actiune">
+		  <p class="pret_total">Pret: -</p>
+		  <button onclick="adaugaCos(2)">Adauga in cos</button>
+	    </div>
+      </div>
+	  
+	  
+      <div class="produs" data-categorie="Tencuieli si zidarie" id="3">
+        <h3 class="titlu">Gresie</h3>
+        <div class="parent_densitate">
+		  <p class="text">Densitate</p>
+		  <select class="densitate" onchange="actualizeaza_Tot(3)">
+			<option>-</option>
+			<option>90g/m²</option>
+			<option>145g/m²</option>
+			<option>160g/m²</option>
+		  </select>
+		</div>
+	    <p class="pret_pe_m">Pret pe m²: -</p>
+	    <div class="available_lungimi">
+		  <p class="text">Available</p>
+	      <select class="lungimi" onchange="actualizeaza_Pret_Total(3)">
+	        <option>-</option>
+		  </select>
+	    </div>
+	    <div class="pret-actiune">
+		  <p class="pret_total">Pret: -</p>
+		  <button onclick="adaugaCos(3)">Adauga in cos</button>
+	    </div>
+      </div>
+	  
+	  
+      <div class="produs" data-categorie="Tencuieli si zidarie">
+        <h3>Lavabil alb</h3>
+        <p>Pret: 120 RON</p>
+        <button onclick="adaugaCos('Lavabil alb', 120)">Adauga in cos</button>
+      </div>
+	  <div class="produs" data-categorie="Structuri din lemn">
+        <h3>Lavabil verde</h3>
+        <p>Pret: 100 RON</p>
+        <button onclick="adaugaCos('Lavabil verde', 100)">Adauga in cos</button>
+      </div>
+	  <div class="produs" data-categorie="Structuri din lemn">
+        <h3>Lavabil alb</h3>
+        <p>Pret: 120 RON</p>
+        <button onclick="adaugaCos('Lavabil alb', 120)">Adauga in cos</button>
+      </div>
+	  <div class="produs" data-categorie="Izolatii si termo">
+        <h3>Lavabil alb</h3>
+        <p>Pret: 120 RON</p>
+        <button onclick="adaugaCos('Lavabil alb', 120)">Adauga in cos</button>
+      </div>
+    </div>
+
+<!-- Cos -->
+<div class="cos">
+  <h3>Cos de cumparaturi</h3>
+  <div id="cosItems"></div>
+  <p><strong>Total: </strong><span class="total" id="total">0</span> RON</p>
+
+  <div class="chenar_comanda">
+    
+    <div style="display: flex; align-items: center; margin-bottom: 10px;">
+      <label for="nume" style="width: 100px;">Nume:</label>
+      <input type="text" id="nume" name="nume" placeholder="Numele (nu numele de familie)" required style="flex: 1;">
+    </div>
+
+    <p style="margin: 0;">Nr. telefon: 0760000000</p><br>
+
+    <div style="display: flex; align-items: center; margin-bottom: 10px;">
+      <label for="localitate" style="width: 100px;">Localitate:</label>
+      <input type="text" id="localitate" name="localitate" placeholder="Localitatea" style="flex: 1;">
+    </div>
+
+    <label for="comentariu">Comentariu:</label><br>
+    <textarea id="comentariu" name="comentariu" placeholder="Comentarii despre acest site"
+      style="width: 100%; height: 100px; resize: none; white-space: pre-wrap;"></textarea><br><br>
+	  
+	<button onclick="Finalizeaza_Comanda()">Finalizeaza comanda</button>
+  </div>
+</div>
+
+
+	
+  </div>
+
+  <script>
+  
+    // ENTER on search bar listener
+    document.getElementById("searchInput").addEventListener("keydown", function(event) {
+	  if (event.key === "Enter") {
+		filtreazaProduse();
+	  }
+	});
+
+     // Flip-flop categorii listeners
+    const categorieButtons = document.querySelectorAll('.categorii-list button');
+    categorieButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.classList.toggle('selected');
+		filtreazaProduse();
+      });
+    });
+	
+    function filtreazaProduse() {
+	  const search = document.getElementById("searchInput").value.toLowerCase();
+
+	  const selectedCategories = Array.from(document.querySelectorAll('.button_category.selected'))
+		.map(btn => btn.textContent.trim());
+	  console.log(selectedCategories);
+
+	  const produse = document.querySelectorAll(".produs");
+
+	  produse.forEach(produs => {
+		const titlu = produs.querySelector("h3").textContent.toLowerCase();
+		const dataCategorie = produs.getAttribute("data-categorie");
+
+		const sePotrivesteCautarii = titlu.includes(search);
+		const sePotrivesteCategoriei = selectedCategories.includes(dataCategorie);
+
+		produs.style.display = (sePotrivesteCautarii && sePotrivesteCategoriei) ? "flex" : "none";
+	  });
+	}
+
+
+
+    // Selectie cumpar/vand listeners
+    const btnCumpar = document.getElementById('btnCumpar');
+    const btnVand = document.getElementById('btnVand');
+
+    btnCumpar.addEventListener('click', () => {
+      btnCumpar.classList.add('active');
+      btnVand.classList.remove('active');
+    });
+
+    btnVand.addEventListener('click', () => {
+      btnVand.classList.add('active');
+      btnCumpar.classList.remove('active');
+    });
+
+
+
+    let total = 0;
+
+	function adaugaCos(number) {
+	  const produs = document.getElementById(number);
+	  const densitate = produs.querySelector(".densitate").value;
+	  const lungime = produs.querySelector(".lungimi").value;
+	  const pretText = produs.querySelector(".pret_total").textContent;
+	  const pret = parseFloat(pretText.replace("Pret: ", "").replace(" RON", ""));
+
+	  if (isNaN(pret)) {
+		alert("Prețul nu este valid. Verifică selecțiile.");
+		return;
+	  }
+
+	  // Creăm elementul produsului
+	  const cosItems = document.getElementById('cosItems');
+	  const item = document.createElement('div');
+	  item.classList.add('cos-item');
+
+	  // Adăugăm textul produsului
+	  const descriere = document.createElement('span');
+	  descriere.textContent = `${produse[number]["nume"]} - ${densitate} - ${lungime} - ${pret.toFixed(2)} RON`;
+
+	  // Buton de ștergere
+	  const stergeBtn = document.createElement('button');
+	  stergeBtn.textContent = "Șterge";
+	  stergeBtn.classList.add('sterge-btn');
+	  stergeBtn.onclick = function () {
+		cosItems.removeChild(item);
+		total -= pret;
+		document.getElementById('total').textContent = total.toFixed(2);
+	  };
+
+	  // Adăugăm în coș
+	  item.appendChild(descriere);
+	  item.appendChild(stergeBtn);
+	  cosItems.appendChild(item);
+
+	  // Actualizăm totalul
+	  total += pret;
+	  document.getElementById('total').textContent = total.toFixed(2);
+	}
+
+	const produse = {
+	  1: {
+		nume: "Plasa fibra de sticla",
+		preturi: {
+		  "90g/m²": 2,
+		  "145g/m²": 3,
+		  "160g/m²": 4
+		},
+		lungimi: {
+		  "90g/m²": [7, 6, 5],
+		  "145g/m²": [10],
+		  "160g/m²": [11, 12, 13]
+		},
+		text_lungimi: {
+		  "90g/m²": ["7m²", "6m²", "5m²"],
+		  "145g/m²": ["10m²"],
+		  "160g/m²": ["11m²", "12m²", "13m²"]
+		}
+	  },
+	  2: {
+		nume: "Plasa fibra de sticla, polistiren",
+		preturi: {
+		  "90g/m²": 2,
+		  "145g/m²": 3,
+		  "160g/m²": 100
+		},
+		lungimi: {
+		  "90g/m²": [7, 6, 5],
+		  "145g/m²": [10],
+		  "160g/m²": [11, 12, 903]
+		},
+		text_lungimi: {
+		  "90g/m²": ["7m²", "6m²", "5m²"],
+		  "145g/m²": ["10m²"],
+		  "160g/m²": ["11m²", "12m²", "903m²"]
+		}
+	  },
+	  3: {
+		nume: "Gresie",
+		preturi: {
+		  "90g/m²": 2,
+		  "145g/m²": 3,
+		  "160g/m²": 4
+		},
+		lungimi: {
+		  "90g/m²": [7, 6, 5],
+		  "145g/m²": [10],
+		  "160g/m²": [11, 12, 13]
+		},
+		text_lungimi: {
+		  "90g/m²": ["7m²", "6m²", "5m²"],
+		  "145g/m²": ["10m²"],
+		  "160g/m²": ["11m²", "12m²", "13m²"]
+		}
+	  }
+	};
+
+	function actualizeaza_Pret_Lungimi(number) {
+	  const produs = document.getElementById(number);
+	  const densitate = produs.querySelector(".densitate").value;
+	  const pretPeM = produs.querySelector(".pret_pe_m");
+	  const lungimeSelect = produs.querySelector(".lungimi");
+	  // Resetăm opțiunile
+	  lungimeSelect.innerHTML = "<option>-</option>";
+	  //Update pret
+	  if (produse[number]["preturi"][densitate])
+	  {pretPeM.textContent = "Pret pe m²: " + produse[number]["preturi"][densitate] + " RON";} 
+	  else {pretPeM.textContent = "Pret pe m²: --";}
+	  // Adăugăm doar opțiunile relevante
+	  if (produse[number]["text_lungimi"][densitate]) {
+		produse[number]["text_lungimi"][densitate].forEach(val => {
+		  const opt = document.createElement("option");
+		  opt.textContent = val;
+		  opt.value = val;
+		  lungimeSelect.appendChild(opt);
+		});
+	  }
+	}
+	
+	function actualizeaza_Pret_Total(number) {
+	  const produs = document.getElementById(number);
+	  const densitate = produs.querySelector(".densitate").value;
+	  const pret = produse[number]["preturi"][densitate];
+	  const lungime = produs.querySelector(".lungimi").value;
+	  const PretTotal = produs.querySelector(".pret_total");
+	  // Verificăm dacă selecția e invalidă
+	  if (!pret || lungime === "-" || lungime === "" || isNaN(parseFloat(lungime))) {
+		PretTotal.textContent = "Pret: -";
+		return;
+	  }
+
+	  // Extragem numărul din "7m²"
+	  const lungime_absoluta = parseFloat(lungime);
+	  const pret_total = pret * lungime_absoluta;
+
+	  PretTotal.textContent = "Pret: " + pret_total.toFixed(2) + " RON";
+	}
+
+	function actualizeaza_Tot(number) {
+	  actualizeaza_Pret_Lungimi(number);
+	  actualizeaza_Pret_Total(number);
+	}
+	
+	function getCosText() {
+	  const cosItems = document.querySelectorAll('#cosItems .cos-item span');
+	  let produse = [];
+
+	  cosItems.forEach(item => {
+		produse.push(item.textContent.trim());
+	  });
+
+	  return produse.join(" | "); // separă produsele cu |
+	}
+
+
+	
+
+
+	function Finalizeaza_Comanda() {
+	  const tip_comanda = "Cumparare"; // Sau alt tip, dacă ai mai multe
+	  const nume = document.getElementById("nume").value.trim();
+	  const nr_telefon = "0760000000"; // Poți înlocui cu un input dacă vrei
+	  const localitate = document.getElementById("localitate").value.trim();
+	  const comentariu = document.getElementById("comentariu").value.trim();
+	  const cos_cumparaturi = getCosText();
+	  const total = parseFloat(document.getElementById("total").textContent);
+
+	  const litereSiCifre = /^[A-Za-zĂÂÎȘȚăâîșț0-9\s]+$/;
+
+	  if (total < 150) {
+		alert("Suma este mai mica de 150 RON. Trebuie sa aveti mai mult.");
+		return;
+	  }
+	  if (nume === "" || !litereSiCifre.test(nume)) {
+		alert("Numele trebuie să conțină doar litere și cifre.");
+		return;
+	  }
+	  if (localitate === "" || !litereSiCifre.test(localitate)) {
+		alert("Localitatea trebuie să conțină doar litere și cifre.");
+		return;
+	  }
+
+	  fetch("https://script.google.com/macros/s/AKfycbyH4EO_6IUBu9J4DlASRqrSfKLEeA0pqGvhyMWCqYsaOrsu6Muf5SvtvODpVRHhdpY09Q/exec", {
+		method: "POST",
+		body: JSON.stringify({
+		  tip_comanda,
+		  nume,
+		  nr_telefon,
+		  localitate,
+		  comentariu,
+		  cos_cumparaturi,
+		  pret_total: total
+		}),
+		headers: {
+		  "Content-Type": "application/json"
+		}
+	  })
+	  .then(response => response.text())
+	  .then(data => {
+		alert("Comanda a fost trimisă!");
+	  })
+	  .catch(error => {
+		alert("Eroare la trimiterea comenzii.");
+		console.error(error);
+	  });
+	}
+  </script>
+
+</body>
+</html>
